@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d18"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="INTIMA">
+<link rel="manifest" href="manifest.webmanifest"><title>INTIMA</title>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#1b1527;--panel2:#241b35;--purple:#a879ff;--muted:#b7abc9;--line:#382b4b;--text:#f7f2ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#160f23,#0e0b14 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+header{padding:18px 4px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:27px;letter-spacing:4px;margin:0;color:#d9c4ff}small,.muted{color:var(--muted)}h2{font-size:19px;margin:20px 0 12px}.card{background:rgba(31,23,45,.94);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}.hero{background:linear-gradient(135deg,#35204d,#1a1426);padding:20px}.hero strong{font-size:25px;display:block;margin:5px 0}.tabs{position:fixed;bottom:0;left:0;right:0;padding:10px 8px calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:space-around;background:#130f1dec;border-top:1px solid var(--line);backdrop-filter:blur(14px)}button,.tab{border:0;border-radius:12px;padding:12px 14px;background:#392650;color:white;font-weight:650;font-size:14px}.tab{background:transparent;color:var(--muted);padding:9px 7px}.tab.active{color:#d8baff;background:#30213f}.primary{background:linear-gradient(135deg,#9b64ee,#6941a5);width:100%;margin-top:12px}.danger{background:#542b3b}.field{margin:12px 0}label{display:block;color:#d9cbe9;font-size:13px;margin:0 0 7px}input,select,textarea{width:100%;border:1px solid #49375f;border-radius:11px;background:#120e1b;color:white;padding:12px;font:inherit}textarea{min-height:84px;resize:vertical}.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{padding:9px 11px;border:1px solid #4b3b60;background:#21182e;border-radius:20px;color:#ddd}.choice.on{background:#6b4597;border-color:#c49bff;color:white}.entry{border-bottom:1px solid var(--line);padding:12px 0}.entry:last-child{border:0}.entry strong{display:block;margin-bottom:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#241a34;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{font-size:23px;display:block;color:#d7baff}.hidden{display:none!important}.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub{font-size:12px;color:var(--muted)}.lock{min-height:80vh;display:flex;flex-direction:column;justify-content:center;max-width:440px;margin:auto}.notice{font-size:12px;color:#b9abc9;line-height:1.5}.pill{display:inline-block;background:#352544;color:#d8baff;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 3px 0 0}
+</style></head>
+<body>
+<div id="lock" class="lock hidden"><div class="card"><h1>INTIMA</h1><p class="muted">Ton journal privé</p><div class="field"><label for="pin">Code PIN</label><input id="pin" inputmode="numeric" type="password" maxlength="8" placeholder="4 à 8 chiffres"></div><button class="primary" id="unlock">Déverrouiller</button><p id="lockmsg" class="notice"></p></div></div>
+<div id="app">
+<header><div><h1>INTIMA</h1><small>Mon journal intime</small></div><button id="locknow">Verrouiller</button></header>
+<main id="homeView">
+<div class="card hero"><small>Bienvenue dans ton espace privé</small><strong id="total">0 entrée</strong><span class="sub">Tes souvenirs, conservés sur cet appareil.</span></div>
+<h2>Récemment ajouté</h2><div class="card" id="recent"><span class="muted">Aucune entrée pour le moment.</span></div>
+<button class="primary" onclick="show('add')">＋ Ajouter une entrée</button>
+</main>
+<main id="addView" class="hidden">
+<h2 id="formTitle">Nouvelle entrée</h2><input id="editId" type="hidden">
+<div class="card">
+<div class="field"><label>Date</label><input id="date" type="date"></div>
+<div class="field"><label>Types de rapport</label><div class="choices" id="types"></div></div>
+<div class="field"><label>Positions</label><div class="choices" id="positions"></div></div>
+<div class="field"><label>Lieu</label><select id="place"></select></div>
+<div class="field"><label>Protection utilisée</label><select id="protection"><option>Oui</option><option>Non</option><option>Non applicable</option></select></div>
+<div class="field"><label>Ressenti</label><select id="feeling"><option>Très bien</option><option>Bien</option><option>Moyen</option><option>Pas bien</option></select></div>
+<div class="field"><label>Commentaires personnels (facultatif)</label><textarea id="comments" placeholder="Tes notes…"></textarea></div>
+<button class="primary" id="save">Enregistrer</button>
+<button class="danger primary hidden" id="cancelEdit">Annuler la modification</button>
+</div></main>
+<main id="historyView" class="hidden"><h2>Historique</h2><div class="card" id="history"></div></main>
+<main id="statsView" class="hidden"><h2>Statistiques</h2><div class="grid" id="stats"></div><div class="card" id="breakdown"></div></main>
+</div>
+<nav class="tabs" id="tabs"><button class="tab active" data-tab="home">Accueil</button><button class="tab" data-tab="add">Ajouter</button><button class="tab" data-tab="history">Historique</button><button class="tab" data-tab="stats">Stats</button></nav>
+<script>
+const TYPES=['Rapport vaginal','Rapport oral','Rapport anal','Masturbation','Préliminaires','Autre'];
+const POS=['Missionnaire','Andromaque','Cuillère','Levrette','Debout','Assis','69','Autre'];
+const PLACES=['Lit','Canapé','Douche','Baignoire','Cuisine','Salon','Chambre','Hôtel','Voiture','Extérieur','Autre'];
+let entries=[], selectedTypes=[], selectedPos=[], unlocked=false, pinHash=null;
+const $=id=>document.getElementById(id);
+function load(){try{entries=JSON.parse(localStorage.getItem('intima_entries')||'[]')}catch{entries=[]}pinHash=localStorage.getItem('intima_pin')}
+function persist(){localStorage.setItem('intima_entries',JSON.stringify(entries));render()}
+function makeChoices(id,arr,selected){$(id).innerHTML='';arr.forEach(v=>{let b=document.createElement('button');b.type='button';b.className='choice'+(selected.includes(v)?' on':'');b.textContent=v;b.onclick=()=>{let a=id==='types'?selectedTypes:selectedPos;let i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);makeChoices(id,arr,a)};$(id).append(b)})}
+function show(tab){['home','add','history','stats'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('tabs').classList.toggle('hidden',!unlocked);if(tab==='add'&&!$('editId').value)resetForm();render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function resetForm(){$('editId').value='';$('formTitle').textContent='Nouvelle entrée';$('date').value=new Date().toISOString().slice(0,10);selectedTypes=[];selectedPos=[];makeChoices('types',TYPES,selectedTypes);makeChoices('positions',POS,selectedPos);$('place').value='Lit';$('protection').value='Oui';$('feeling').value='Très bien';$('comments').value='';$('save').textContent='Enregistrer';$('cancelEdit').classList.add('hidden')}
+$('place').innerHTML=PLACES.map(x=>`<option>${x}</option>`).join('');resetForm();
+$('save').onclick=()=>{if(!selectedTypes.length){alert('Choisis au moins un type de rapport.');return}let item={id:$('editId').value||crypto.randomUUID(),date:$('date').value,types:[...selectedTypes],positions:[...selectedPos],place:$('place').value,protection:$('protection').value,feeling:$('feeling').value,comments:$('comments').value};let i=entries.findIndex(e=>e.id===item.id);i<0?entries.push(item):entries[i]=item;persist();show('history')};
+$('cancelEdit').onclick=()=>{resetForm();show('history')};
+function edit(id){let e=entries.find(x=>x.id===id);if(!e)return;show('add');$('editId').value=e.id;$('formTitle').textContent='Modifier l’entrée';$('date').value=e.date;selectedTypes=[...e.types];selectedPos=[...e.positions];makeChoices('types',TYPES,selectedTypes);makeChoices('positions',POS,selectedPos);$('place').value=e.place;$('protection').value=e.protection;$('feeling').value=e.feeling;$('comments').value=e.comments;$('save').textContent='Enregistrer les modifications';$('cancelEdit').classList.remove('hidden')}
+function removeEntry(id){if(confirm('Supprimer définitivement cette entrée ?')){entries=entries.filter(e=>e.id!==id);persist()}}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){if(!unlocked)return;$('total').textContent=entries.length+' entrée'+(entries.length>1?'s':'');let sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date));$('recent').innerHTML=sorted.slice(0,3).map(e=>`<div class="entry"><strong>${safe(e.date)} · ${safe(e.place)}</strong><span class="sub">${safe(e.types.join(', '))}</span></div>`).join('')||'<span class="muted">Aucune entrée pour le moment.</span>';$('history').innerHTML=sorted.map(e=>`<div class="entry"><div class="toprow"><strong>${safe(e.date)} · ${safe(e.place)}</strong><span><button onclick="edit('${e.id}')">Modifier</button> <button class="danger" onclick="removeEntry('${e.id}')">×</button></span></div><div>${e.types.map(x=>`<span class="pill">${safe(x)}</span>`).join('')} ${e.positions.map(x=>`<span class="pill">${safe(x)}</span>`).join('')}</div><p class="sub">Protection : ${safe(e.protection)} · Ressenti : ${safe(e.feeling)}</p>${e.comments?`<p>${safe(e.comments)}</p>`:''}</div>`).join('')||'<span class="muted">Ton historique est vide.</span>';
+$('stats').innerHTML=`<div class="stat"><b>${entries.length}</b><span class="sub">Entrées au total</span></div><div class="stat"><b>${new Set(entries.map(e=>e.date.slice(0,7))).size}</b><span class="sub">Mois avec activité</span></div>`;
+let counts=(key)=>{let o={};entries.forEach(e=>(Array.isArray(e[key])?e[key]:[e[key]]).forEach(v=>o[v]=(o[v]||0)+1));return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+$('breakdown').innerHTML=['types','positions','place','protection'].map(k=>`<h3>${({types:'Types de rapport',positions:'Positions',place:'Lieux',protection:'Protection'})[k]}</h3>`+(counts(k).map(([v,n])=>`<div class="toprow"><span>${safe(v)}</span><b>${n}</b></div>`).join('')||'<span class="muted">Pas encore de données</span>')).join('<hr style="border-color:#382b4b">');
+}
+async function hashPin(pin){let data=new TextEncoder().encode(pin);let digest=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function init(){load();if(!pinHash){let p=prompt('Crée un code PIN de 4 à 8 chiffres pour INTIMA');if(!p||!/^\d{4,8}$/.test(p)){alert('Un code PIN est nécessaire. Recharge la page pour recommencer.');return}pinHash=await hashPin(p);localStorage.setItem('intima_pin',pinHash)}$('lock').classList.remove('hidden');$('app').classList.add('hidden');$('tabs').classList.add('hidden')}
+$('unlock').onclick=async()=>{if(await hashPin($('pin').value)===pinHash){unlocked=true;$('lock').classList.add('hidden');$('app').classList.remove('hidden');$('pin').value='';show('home')}else $('lockmsg').textContent='Code incorrect.'};
+$('locknow').onclick=()=>lock();function lock(){unlocked=false;$('app').classList.add('hidden');$('tabs').classList.add('hidden');$('lock').classList.remove('hidden');$('pin').value=''}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lock()});
+init();
+</script></body></html>
